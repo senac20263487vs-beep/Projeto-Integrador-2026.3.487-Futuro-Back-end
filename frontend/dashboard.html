@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supermercado São João | Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Correções de layout, sem alterar o CSS original */
+    .sidebar { background: #202951 !important; color: #fff !important; display:flex; flex-direction:column; min-height:100vh; }
+    .sidebar .nav { flex:1; overflow-y:auto; min-height:0; }
+    .sidebar .nav-label, .sidebar .nav-link, .sidebar .user, .sidebar .user small, .sidebar .user b { color:#fff !important; }
+    .sidebar .user { background:#202951 !important; flex-shrink:0; }
+    .account-links { margin-top: 16px; }
+    .stock-table th, .stock-table td { font-size:16px !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="cart">🛒</span><span>Supermercado<br>São João</span></div>
+      <nav class="nav" id="nav">
+        <p class="nav-label">Visão geral</p>
+        <button class="nav-link active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+        <p class="nav-label">Operação</p>
+        <button class="nav-link" data-page="produtos"><span>▣</span>Produtos</button>
+        <button class="nav-link" data-page="insumos"><span>▤</span>Insumos</button>
+        <button class="nav-link" data-page="demandas"><span>▥</span>Demandas</button>
+        <button class="nav-link" data-page="validade"><span>▦</span>Validade</button>
+        <button class="nav-link" data-page="estoque"><span>⚠</span>Alerta de Estoque</button>
+        <button class="nav-link" data-page="funcionarios"><span>♟</span>Funcionários</button>
+        <p class="nav-label">Vendas</p>
+        <button class="nav-link" data-page="vendas"><span>$</span>Caixa e PDV</button>
+        <div class="account-links"><p class="nav-label">CONTA</p><button class="nav-link" data-page="perfil"><span>♙</span>Meu perfil</button><button class="nav-link" id="logoutBtn" type="button"><span>↪</span>Sair</button></div>
+      </nav>
+      <div class="user"><span class="avatar">♟</span><div><b>MARIA CLARA</b><small>ADMINISTRADOR</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="Abrir menu">☰</button>
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="top-actions">
+          <button class="period" id="periodBtn">Período: 01/10/2026 – 20/10/2026</button>
+          <label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar produto"></label>
+        </div>
+      </header>
+
+      <section class="content" id="content">
+        <div class="kpis">
+          <article class="kpi red"><h2>Demanda em queda</h2><strong>Margarina Qualy com sal 500g</strong><p>−18 <span>vs. mês anterior</span></p></article>
+          <article class="kpi blue"><h2>Maior alta na demanda</h2><strong>Café Maratá Torrado e Moído 250g</strong><p>+42% <span>vs. mês anterior</span></p></article>
+          <article class="kpi green"><h2>Produto mais vendido</h2><strong>Arroz Branco 1kg</strong><p>1.254 <span>unidades no mês</span></p></article>
+          <article class="kpi slate"><h2>Total de vendas no mês</h2><strong class="sales-value">R$ 15.913,22</strong><p>+12% <span>vs. mês anterior</span></p></article>
+        </div>
+
+        <div class="overview">
+          <section class="panel">
+            <h2>Demanda durante o mês</h2>
+            <div class="chart-card">
+              <svg class="area-chart" viewBox="0 0 470 220" role="img" aria-label="Gráfico de demanda semanal">
+                <g class="grid-lines"><path d="M40 20H455 M40 48H455 M40 76H455 M40 104H455 M40 132H455 M40 160H455 M40 188H455"/></g>
+                <g class="y-labels"><text x="30" y="192">0</text><text x="30" y="164">20</text><text x="30" y="136">40</text><text x="30" y="108">60</text><text x="30" y="80">80</text><text x="30" y="52">100</text><text x="30" y="24">120</text></g>
+                <path class="area" d="M90 34 L190 118 L290 144 L390 178 L390 188 L90 188Z"/>
+                <g class="x-labels"><text x="90" y="208">Semana 1</text><text x="190" y="208">Semana 2</text><text x="290" y="208">Semana 3</text><text x="390" y="208">Semana 4</text></g>
+              </svg>
+            </div>
+            <h2 class="stock-heading">Previsão de Estoque</h2>
+            <div class="table-wrap"><table class="stock-table"><thead><tr><th>Código</th><th>Nome</th><th>Marca</th><th>Preço</th><th>Estoque</th><th>Fornecedor</th><th>Validade</th></tr></thead><tbody id="stockRows"></tbody></table></div>
+            <p class="table-foot" id="stockFoot"></p>
+          </section>
+
+          <section class="panel right-panel">
+            <div class="chart-title">TOP 5 MAIS VENDIDOS</div>
+            <div class="bars" id="topBars"></div>
+            <div class="axis"><span>0</span><span>200</span><span>400</span><span>600</span><span>800</span><span>1.000</span><span>1.200</span><span>1.400</span></div>
+
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

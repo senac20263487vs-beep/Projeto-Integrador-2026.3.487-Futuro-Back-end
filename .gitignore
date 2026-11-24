@@ -1,0 +1,23 @@
+# Ambiente virtual
+.venv/
+venv/
+.venv-1/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Banco local
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Editor
+.vscode/
