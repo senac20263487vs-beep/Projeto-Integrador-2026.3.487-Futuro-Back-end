@@ -2,6 +2,7 @@ import os, io, csv, datetime as dt, functools
 from pathlib import Path
 from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import text
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from dotenv import load_dotenv
@@ -76,11 +77,21 @@ def json_error(message,status=400):return jsonify({'error':message}),status
 
 def create_app(test_config=None):
     app=Flask(__name__,static_folder=None)
-    app.config['SQLALCHEMY_DATABASE_URI']=os.getenv('DATABASE_URL',f'sqlite:///{BASE / "sao_joao.db"}')
+    database_url = os.getenv('DATABASE_URL', '').strip()
+    if not database_url:
+        if os.getenv('RENDER') == 'true' and not (test_config or {}).get('TESTING'):
+            raise RuntimeError('Configure DATABASE_URL no Render')
+        database_url = f'sqlite:///{BASE / "sao_joao.db"}'
+    if database_url.startswith('postgres://'):
+        database_url = database_url.replace('postgres://', 'postgresql+psycopg://', 1)
+    elif database_url.startswith('postgresql://'):
+        database_url = database_url.replace('postgresql://', 'postgresql+psycopg://', 1)
+    app.config['SQLALCHEMY_DATABASE_URI'] = database_url
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {'pool_pre_ping': True}
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS']=False
     if test_config: app.config.update(test_config)
     key=os.getenv('JWT_SECRET','')
-    if len(key)<32 and not app.config.get('TESTING'): raise RuntimeError('Configure JWT_SECRET com no mínimo 32 caracteres no backend/.env')
+    if len(key)<32 and not app.config.get('TESTING'): raise RuntimeError('Configure JWT_SECRET com no mínimo 32 caracteres no ambiente ou backend/.env')
     db.init_app(app)
     CORS(app,resources={r'/api/*':{'origins':os.getenv('CORS_ORIGIN','http://localhost:5000').split(',')}})
 
@@ -127,7 +138,14 @@ def create_app(test_config=None):
         if name not in ('app.js','style.css','cadastro.html','cadastro.css','cadastro.js','controle.html','controle.css','controle.js','estoque.html','estoque.css','estoque.js','shared-api.js'):return json_error('Arquivo não encontrado',404)
         return send_from_directory(FRONT,name)
     @app.get('/api/health')
-    def health():return jsonify(status='ok',database='sql',app='Supermercado São João')
+    def health():
+        try:
+            db.session.execute(text('SELECT 1'))
+            return jsonify(status='ok',database=db.engine.dialect.name,app='Supermercado São João')
+        except Exception:
+            db.session.rollback()
+            app.logger.exception('Falha na verificação do banco')
+            return jsonify(status='error',database='unavailable'),503
 
     @app.post('/api/auth/login')
     def login():
@@ -254,7 +272,7 @@ def create_app(test_config=None):
     @app.get('/api/demands')
     @guard()
     def demands(u):
-        rows=db.session.query(Product.name,db.func.sum(Sale.quantity).label('sold')).join(Sale,Sale.product_id==Product.id).group_by(Product.id).order_by(db.desc('sold')).all()
+        rows=db.session.query(Product.name,db.func.sum(Sale.quantity).label('sold')).join(Sale,Sale.product_id==Product.id).group_by(Product.id, Product.name).order_by(db.desc('sold')).all()
         return jsonify([{'name':name,'sold':int(sold)} for name,sold in rows])
     @app.get('/api/alerts')
     @guard()
@@ -347,4 +365,4 @@ def create_app(test_config=None):
     return app
 
 if __name__=='__main__':
-    create_app().run(host='127.0.0.1',port=int(os.getenv('PORT','5000')),debug=False)
+    create_app().run(host='0.0.0.0' if os.getenv('RENDER') == 'true' else '127.0.0.1',port=int(os.getenv('PORT','5000')),debug=False)
