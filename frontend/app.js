@@ -4,12 +4,45 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const money = n => Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const state={token:sessionStorage.getItem('sj_token')||'',user:null,page:'dashboard',products:[]};
 const names={dashboard:'Dashboard',produtos:'Produtos',insumos:'Insumos',demandas:'Demandas',validade:'Validade',estoque:'Alerta de Estoque',vendas:'Caixa e PDV',funcionarios:'Funcionários',promocoes:'Promoções',relatorios:'Relatórios',leitor:'Leitor de Código de Barras',perfil:'Perfil do ADM'};
-async function api(path,options={}){
-  const response=await fetch('/api'+path,{...options,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(state.token?{'Authorization':'Bearer '+state.token}:{}),...(options.headers||{})}});
-  const contentType=response.headers.get('content-type')||'';
-  if(!response.ok){let d={};try{d=await response.json()}catch{};if(response.status===401&&state.token){state.token='';sessionStorage.removeItem('sj_token');loginView()}throw new Error(d.error||`Erro HTTP ${response.status}`)}
-  return contentType.includes('application/json')?response.json():response;
+
+const API = "https://projeto-integrador-2026-3-487-futuro.onrender.com";
+
+async function api(path, options = {}) {
+    const response = await fetch(API + '/api' + path, {
+        ...options,
+        headers: {
+            ...(options.body ? {
+                'Content-Type': 'application/json'
+            } : {}),
+            ...(state.token ? {
+                'Authorization': 'Bearer ' + state.token
+            } : {}),
+            ...(options.headers || {})
+        }
+    });
+
+    const contentType = response.headers.get('content-type') || '';
+
+    if (!response.ok) {
+        let d = {};
+        try {
+            d = await response.json();
+        } catch {}
+
+        if (response.status === 401 && state.token) {
+            state.token = '';
+            sessionStorage.removeItem('sj_token');
+            loginView();
+        }
+
+        throw new Error(d.error || `Erro HTTP ${response.status}`);
+    }
+
+    return contentType.includes('application/json')
+        ? response.json()
+        : response;
 }
+
 function notice(msg){const el=document.createElement('div');el.className='notice';el.textContent=msg;document.body.append(el);setTimeout(()=>el.remove(),4500)}
 function formFields(data){return Object.entries(data).map(([key,v])=>`<label class="field">${esc(v[0])}<input name="${esc(key)}" type="${esc(v[1]||'text')}" ${v[2]?'required':''} placeholder="${esc(v[3]||'')}"></label>`).join('')}
 function loginView(){
